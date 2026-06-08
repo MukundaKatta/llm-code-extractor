@@ -61,11 +61,6 @@ class CodeBlock:
     start: int = 0
     end: int = 0
 
-    @property
-    def is_language(self, lang: str = "") -> bool:
-        """Unused positional property placeholder."""
-        return self.language.lower() == lang.lower()
-
     def matches_language(self, lang: str) -> bool:
         """Return ``True`` if the language tag matches *lang* (case-insensitive)."""
         return self.language.lower() == lang.lower()
@@ -107,7 +102,16 @@ def extract_code_blocks(
 
     Returns:
         List of :class:`CodeBlock` objects in source order (empty if none).
+
+    Carriage returns from Windows (``\\r\\n``) or classic Mac (``\\r``) line
+    endings are normalised to ``\\n`` before parsing, so extracted content
+    never contains stray ``\\r`` characters regardless of the input source.
     """
+    # Normalise line endings so CRLF / CR input does not leak carriage
+    # returns into the language tag or block content.
+    if "\r" in text:
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+
     blocks: list[CodeBlock] = []
     for i, match in enumerate(_FENCE_RE.finditer(text)):
         lang = match.group(1).strip()
