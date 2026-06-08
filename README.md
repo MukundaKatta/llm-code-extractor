@@ -49,7 +49,9 @@ pip install llm-code-extractor
 - Case-insensitive language matching
 - `CodeBlock` dataclass with content, language, index, start, end
 - `LLMCodeExtractor` class with default language and `first_content()` shortcut
-- Zero dependencies
+- Normalises `\r\n` / `\r` line endings, so extracted content never carries stray carriage returns
+- Fully type-hinted and ships a `py.typed` marker for downstream type checkers
+- Zero runtime dependencies
 
 ## API
 
@@ -75,6 +77,21 @@ e.first_content(text, *, language=None)   -> str | None
 e.count(text, *, language=None)           -> int
 e.languages(text)                         -> list[str]
 e.has_language(text, language)            -> bool
+```
+
+## Development
+
+Run the test suite. The project ships both a pytest suite and a
+standard-library `unittest` suite, so the tests can be run with no
+third-party dependencies:
+
+```bash
+# Standard library only — no install required
+python3 -m unittest discover -s tests -t .
+
+# Or, with the dev extras installed (pip install -e ".[dev]")
+pytest -q
+ruff check src tests
 ```
 
 ## License
